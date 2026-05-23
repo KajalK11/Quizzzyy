@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quizzzyy | PDF to Interactive Quiz</title>
+    <meta name="description" content="Transform your PDFs into interactive quiz games instantly with Quizzzyy.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- Landing Screen -->
+        <section id="landing-screen" class="screen active">
+            <header class="hero">
+                <div class="logo">
+                    <i data-lucide="brain-circuit" class="logo-icon"></i>
+                    <h1>Quizzzyy</h1>
+                </div>
+                <p class="tagline">Turn your PDFs into playable quiz games in seconds.</p>
+            </header>
+
+            <div class="upload-container">
+                <div id="drop-zone" class="drop-zone">
+                    <i data-lucide="upload-cloud" class="upload-icon"></i>
+                    <h3>Drag & drop your PDF here</h3>
+                    <p>or click to browse files</p>
+                    <input type="file" id="file-input" accept="application/pdf" hidden>
+                </div>
+                <div id="file-info" class="file-info hidden">
+                    <i data-lucide="file-text"></i>
+                    <span id="file-name">filename.pdf</span>
+                    <button id="remove-file"><i data-lucide="x"></i></button>
+                </div>
+                <button id="start-btn" class="primary-btn pulse-animation" disabled>
+                    <span>Analyze & Play</span>
+                    <i data-lucide="play"></i>
+                </button>
+            </div>
+
+            <div class="features">
+                <div class="feature">
+                    <i data-lucide="zap"></i>
+                    <span>Instant Parsing</span>
+                </div>
+                <div class="feature">
+                    <i data-lucide="trophy"></i>
+                    <span>Live Feedback</span>
+                </div>
+                <div class="feature">
+                    <i data-lucide="book-open"></i>
+                    <span>Explanations</span>
+                </div>
+            </div>
+
+            <!-- My Quizzes Library Section -->
+            <div class="library-container" id="library-container">
+                <div class="library-header">
+                    <h2><i data-lucide="folder-heart" class="lib-icon"></i> My Quizzes</h2>
+                    <div class="library-search-box">
+                        <i data-lucide="search" class="search-icon"></i>
+                        <input type="text" id="search-quizzes" placeholder="Search saved quizzes...">
+                    </div>
+                </div>
+                
+                <!-- Quizzes Grid -->
+                <div class="quizzes-grid" id="quizzes-grid">
+                    <!-- Dynamic saved quiz cards will be injected here -->
+                    <div class="empty-library">
+                        <i data-lucide="help-circle" class="empty-icon"></i>
+                        <p>No saved quizzes yet. Upload a PDF above to create one!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz Screen -->
+        <section id="quiz-screen" class="screen hidden">
+            <nav class="quiz-nav">
+                <div class="nav-stats">
+                    <div class="stat">
+                        <span class="label">SCORE</span>
+                        <span id="current-score" class="value">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="label">STREAK</span>
+                        <span id="current-streak" class="value">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="label">ACCURACY</span>
+                        <span id="current-accuracy" class="value">100%</span>
+                    </div>
+                </div>
+                <div class="progress-container">
+                    <div id="progress-bar" class="progress-bar" style="width: 0%"></div>
+                </div>
+                <div class="nav-meta">
+                    <span id="question-counter">Question 1/10</span>
+                    <div class="timer">
+                        <i data-lucide="timer"></i>
+                        <span id="time-left">20</span>s
+                    </div>
+                </div>
+            </nav>
+
+            <div class="quiz-body">
+                <div id="question-card" class="question-card">
+                    <h2 id="question-text">Loading question...</h2>
+                    <div id="options-grid" class="options-grid">
+                        <!-- Options will be injected here -->
+                    </div>
+
+                    <!-- Explanation Section -->
+                    <div id="explanation-box" class="explanation-box hidden">
+                        <div class="explanation-header">
+                            <i id="explanation-icon"></i>
+                            <h4 id="explanation-title">CORRECT</h4>
+                        </div>
+                        <p id="explanation-text"></p>
+                    </div>
+
+                    <button id="next-btn" class="primary-btn next-btn hidden">
+                        <span>Next Question</span>
+                        <i data-lucide="chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Result Screen -->
+        <section id="result-screen" class="screen hidden">
+            <div class="result-card">
+                <header class="result-header">
+                    <i data-lucide="party-popper" class="result-icon"></i>
+                    <h1>Quiz Completed!</h1>
+                    <p id="result-message"></p>
+                </header>
+
+                <div class="stats-grid">
+                    <div class="result-stat-card">
+                        <div class="circular-progress" id="accuracy-circle">
+                            <span id="final-accuracy">0%</span>
+                        </div>
+                        <p>Accuracy</p>
+                    </div>
+                    <div class="stats-list">
+                        <div class="list-item"><span>Points</span><span id="final-score" class="highlight">0</span></div>
+                        <div class="list-item"><span>Correct</span><span id="correct-count" class="success-text">0</span></div>
+                        <div class="list-item"><span>Wrong</span><span id="wrong-count" class="error-text">0</span></div>
+                        <div class="list-item"><span>Max Streak</span><span id="max-streak" class="highlight">0</span></div>
+                    </div>
+                </div>
+
+                <div class="result-actions">
+                    <button id="retry-btn" class="secondary-btn">Retry Full Quiz</button>
+                    <button id="result-review-btn" class="secondary-btn hidden">
+                        <i data-lucide="alert-triangle"></i> Review Mistakes
+                    </button>
+                    <button id="new-quiz-btn" class="primary-btn">Upload New PDF</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading Overlay -->
+        <div id="loading-overlay" class="overlay hidden">
+            <div class="loader">
+                <div class="spinner"></div>
+                <p>Analyzing PDF Questions...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>
